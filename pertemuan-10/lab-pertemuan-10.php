@@ -1,181 +1,155 @@
 
 <?php
 
-declare(strict_types=1);
-
-// LAB 10 - IMPLEMENTASI AGGREGATION DALAM OOP PHP
-
 // ==========================================
-// 1. CLASS PESERTA DIDIK
+// LAB 10 - UML CLASS DIAGRAM DAN RELASI
 // ==========================================
 
-class PesertaDidik
+// 1. INTERFACE (REALISASI)
+interface BisaDikelola
 {
-    public function __construct(
-        private string $nomorInduk,
-        private string $namaLengkap
-    ) {
+    public function jumlahSiswa(): int;
+    public function daftarNama(): array;
+}
+
+
+// 2. ABSTRACT CLASS (GENERALISASI)
+abstract class Individu
+{
+    protected string $nama;
+
+    public function __construct(string $nama)
+    {
+        $this->nama = $nama;
     }
 
-    // Mengambil nomor induk peserta
-    public function getNomorInduk(): string
+    public function getNama(): string
     {
-        return $this->nomorInduk;
-    }
-
-    // Mengambil nama peserta
-    public function getNamaLengkap(): string
-    {
-        return $this->namaLengkap;
+        return $this->nama;
     }
 }
 
 
-// ==========================================
-// 2. CLASS ROMBONGAN BELAJAR
-// ==========================================
-
-class RombonganBelajar
+// 3. CLASS SISWA (INHERITANCE)
+class Siswa extends Individu
 {
-    /** @var PesertaDidik[] */
-    private array $anggota = [];
+    private string $nis;
 
-    public function __construct(
-        private string $namaRombel
-    ) {
+    public function __construct(string $nis, string $nama)
+    {
+        parent::__construct($nama);
+        $this->nis = $nis;
     }
 
-    // Memasukkan objek peserta ke dalam rombel
-    public function masukkanPeserta(PesertaDidik $peserta): void
+    public function getNis(): string
     {
-        $this->anggota[] = $peserta;
+        return $this->nis;
+    }
+}
+
+
+// 4. CLASS GURU (INHERITANCE)
+class Guru extends Individu
+{
+    private string $nip;
+
+    public function __construct(string $nip, string $nama)
+    {
+        parent::__construct($nama);
+        $this->nip = $nip;
     }
 
-    // Menghitung jumlah anggota rombel
-    public function hitungAnggota(): int
+    public function getNip(): string
     {
-        return count($this->anggota);
+        return $this->nip;
+    }
+}
+
+
+// 5. CLASS KELAS (AGREGASI DAN REALISASI)
+class Kelas implements BisaDikelola
+{
+    private string $nama;
+    private array $siswa = [];
+
+    public function __construct(string $nama)
+    {
+        $this->nama = $nama;
     }
 
-    // Mengambil seluruh nama peserta
-    public function ambilDaftarNama(): array
+    public function tambahSiswa(Siswa $s): void
     {
-        $hasilNama = [];
+        $this->siswa[] = $s;
+    }
 
-        foreach ($this->anggota as $orang) {
-            $hasilNama[] = $orang->getNamaLengkap();
+    public function jumlahSiswa(): int
+    {
+        return count($this->siswa);
+    }
+
+    public function daftarNama(): array
+    {
+        $daftar = [];
+
+        foreach ($this->siswa as $s) {
+            $daftar[] = $s->getNama();
         }
 
-        return $hasilNama;
+        return $daftar;
     }
 
-    // Menampilkan seluruh informasi anggota
-    public function cetakDaftarAnggota(): void
+    public function getNamaKelas(): string
     {
-        foreach ($this->anggota as $urutan => $orang) {
+        return $this->nama;
+    }
+}
 
-            echo ($urutan + 1) . ". ";
-            echo $orang->getNomorInduk() . " | ";
-            echo $orang->getNamaLengkap() . "\n";
-        }
+
+// 6. CLASS SEKOLAH
+class Sekolah
+{
+    private string $namaSekolah;
+
+    public function __construct(string $namaSekolah)
+    {
+        $this->namaSekolah = $namaSekolah;
     }
 
-    // Mengambil nama rombongan belajar
-    public function getNamaRombel(): string
+    public function getNamaSekolah(): string
     {
-        return $this->namaRombel;
+        return $this->namaSekolah;
     }
 }
 
 
 // ==========================================
-// 3. MEMBUAT OBJEK PESERTA DIDIK
+// PROGRAM UTAMA
 // ==========================================
 
-$pesertaPertama = new PesertaDidik(
-    "PD101",
-    "Nadia Putri"
-);
+$sekolah = new Sekolah("SMK Negeri 1");
 
-$pesertaKedua = new PesertaDidik(
-    "PD102",
-    "Rizky Pratama"
-);
+$kelas = new Kelas("X PBO");
 
-$pesertaKetiga = new PesertaDidik(
-    "PD103",
-    "Alya Safitri"
-);
+$siswa1 = new Siswa("001", "Andi");
+$siswa2 = new Siswa("002", "Budi");
 
-$pesertaKeempat = new PesertaDidik(
-    "PD104",
-    "Fajar Ramadhan"
-);
+$guru = new Guru("G001", "Pak Ahmad");
 
+// Menambahkan siswa ke kelas (Agregasi)
+$kelas->tambahSiswa($siswa1);
+$kelas->tambahSiswa($siswa2);
 
-// ==========================================
-// 4. MEMBUAT OBJEK ROMBONGAN BELAJAR
-// ==========================================
+// Menampilkan hasil
+echo "=== SISTEM DATA SEKOLAH ===\n";
+echo "Sekolah: " . $sekolah->getNamaSekolah() . "\n";
+echo "Kelas: " . $kelas->getNamaKelas() . "\n";
+echo "Guru: " . $guru->getNama() . "\n";
 
-$rombongan = new RombonganBelajar("XI-RPL 1");
+echo "\n=== DAFTAR SISWA ===\n";
 
-
-// ==========================================
-// 5. MENDAFTARKAN PESERTA KE ROMBEL
-// ==========================================
-
-$rombongan->masukkanPeserta($pesertaPertama);
-$rombongan->masukkanPeserta($pesertaKedua);
-$rombongan->masukkanPeserta($pesertaKetiga);
-$rombongan->masukkanPeserta($pesertaKeempat);
-
-
-// ==========================================
-// 6. MENAMPILKAN INFORMASI ROMBEL
-// ==========================================
-
-echo "========================================\n";
-echo "       INFORMASI ROMBONGAN BELAJAR\n";
-echo "========================================\n";
-
-echo "Nama Rombel    : "
-    . $rombongan->getNamaRombel() . "\n";
-
-echo "Jumlah Peserta : "
-    . $rombongan->hitungAnggota() . " orang\n";
-
-
-// ==========================================
-// 7. MENAMPILKAN DAFTAR ANGGOTA
-// ==========================================
-
-echo "\n========================================\n";
-echo "           DAFTAR PESERTA DIDIK\n";
-echo "========================================\n";
-
-$rombongan->cetakDaftarAnggota();
-
-
-// ==========================================
-// 8. MENAMPILKAN DAFTAR NAMA
-// ==========================================
-
-echo "\n========================================\n";
-echo "             REKAP NAMA\n";
-echo "========================================\n";
-
-foreach ($rombongan->ambilDaftarNama() as $nomor => $nama) {
-
-    echo "Peserta " . ($nomor + 1) . ": " . $nama . "\n";
+foreach ($kelas->daftarNama() as $nama) {
+    echo "- " . $nama . "\n";
 }
 
+echo "\nJumlah Siswa: " . $kelas->jumlahSiswa();
 
-// ==========================================
-// 9. PENUTUP PROGRAM
-// ==========================================
-
-echo "\n========================================\n";
-echo "          PROGRAM SELESAI\n";
-echo "========================================\n";
-
-?>
