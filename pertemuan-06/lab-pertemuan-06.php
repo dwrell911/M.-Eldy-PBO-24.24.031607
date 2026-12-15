@@ -1,261 +1,258 @@
-
 <?php
-
 declare(strict_types=1);
 
-// LAB 6 - ABSTRACTION DAN POLYMORPHISM PHP
-
 // ==========================================
-// 1. ABSTRACT CLASS FIGUR GEOMETRI
+// LAB 6 - ABSTRACTION DAN POLYMORPHISM
 // ==========================================
 
-abstract class FigurGeometri
+
+// ==========================================
+// 1. ABSTRACT CLASS BANGUN DATAR
+// ==========================================
+
+abstract class BangunDatar
 {
-    abstract public function hitungLuas(): float;
+    abstract public function luas(): float;
 
-    abstract public function hitungKeliling(): float;
-
-    abstract public function namaBentuk(): string;
-
-    public function tampilkanInformasi(): string
-    {
-        return sprintf(
-            "%s | Luas: %.2f | Keliling: %.2f",
-            $this->namaBentuk(),
-            $this->hitungLuas(),
-            $this->hitungKeliling()
-        );
-    }
+    abstract public function keliling(): float;
 }
 
 
 // ==========================================
-// 2. CLASS CAKRAM
+// 2. CLASS LINGKARAN
 // ==========================================
 
-class Cakram extends FigurGeometri
+class Lingkaran extends BangunDatar
 {
     public function __construct(
-        private float $jari
+        private float $r
     ) {
-        if ($jari <= 0) {
-            throw new InvalidArgumentException(
-                "Jari-jari harus lebih besar dari nol."
-            );
-        }
     }
 
-    public function hitungLuas(): float
+    public function luas(): float
     {
-        return M_PI * $this->jari * $this->jari;
+        return pi() * $this->r * $this->r;
     }
 
-    public function hitungKeliling(): float
+    public function keliling(): float
     {
-        return 2 * M_PI * $this->jari;
-    }
-
-    public function namaBentuk(): string
-    {
-        return "Cakram";
+        return 2 * pi() * $this->r;
     }
 }
 
 
 // ==========================================
-// 3. CLASS BUJUR SANGKAR
+// 3. CLASS PERSEGI
 // ==========================================
 
-class BujurSangkar extends FigurGeometri
+class Persegi extends BangunDatar
 {
     public function __construct(
-        private float $panjangSisi
+        private float $sisi
     ) {
-        if ($panjangSisi <= 0) {
-            throw new InvalidArgumentException(
-                "Panjang sisi harus lebih besar dari nol."
-            );
-        }
     }
 
-    public function hitungLuas(): float
+    public function luas(): float
     {
-        return $this->panjangSisi ** 2;
+        return $this->sisi * $this->sisi;
     }
 
-    public function hitungKeliling(): float
+    public function keliling(): float
     {
-        return 4 * $this->panjangSisi;
-    }
-
-    public function namaBentuk(): string
-    {
-        return "Bujur Sangkar";
+        return 4 * $this->sisi;
     }
 }
 
 
 // ==========================================
-// 4. CLASS BIDANG EMPAT
+// 4. CLASS PERSEGI PANJANG
 // ==========================================
 
-class BidangEmpat extends FigurGeometri
+class PersegiPanjang extends BangunDatar
 {
     public function __construct(
-        private float $panjang,
-        private float $lebar
+        private float $p,
+        private float $l
     ) {
-        if ($panjang <= 0 || $lebar <= 0) {
-            throw new InvalidArgumentException(
-                "Panjang dan lebar harus lebih besar dari nol."
-            );
-        }
     }
 
-    public function hitungLuas(): float
+    public function luas(): float
     {
-        return $this->panjang * $this->lebar;
+        return $this->p * $this->l;
     }
 
-    public function hitungKeliling(): float
+    public function keliling(): float
     {
-        return 2 * ($this->panjang + $this->lebar);
-    }
-
-    public function namaBentuk(): string
-    {
-        return "Bidang Empat";
+        return 2 * ($this->p + $this->l);
     }
 }
 
 
 // ==========================================
-// 5. INTERFACE SALURAN PESAN
+// 5. CLASS SEGITIGA
 // ==========================================
 
-interface SaluranPesan
+class Segitiga extends BangunDatar
 {
-    public function kirimPesan(string $isi): string;
-}
+    public function __construct(
+        private float $alas,
+        private float $tinggi,
+        private float $sisiA,
+        private float $sisiB,
+        private float $sisiC
+    ) {
+    }
 
-
-// ==========================================
-// 6. CLASS SURAT ELEKTRONIK
-// ==========================================
-
-class SuratElektronik implements SaluranPesan
-{
-    public function kirimPesan(string $isi): string
+    public function luas(): float
     {
-        return "Email berhasil dikirim: " . $isi;
+        return 0.5 * $this->alas * $this->tinggi;
+    }
+
+    public function keliling(): float
+    {
+        return $this->sisiA + $this->sisiB + $this->sisiC;
     }
 }
 
 
 // ==========================================
-// 7. CLASS PESAN INSTAN
+// 6. INTERFACE NOTIFIKASI
 // ==========================================
 
-class PesanInstan implements SaluranPesan
+interface Notifikasi
 {
-    public function kirimPesan(string $isi): string
+    public function kirim(string $pesan): string;
+}
+
+
+// ==========================================
+// 7. CLASS EMAIL
+// ==========================================
+
+class Email implements Notifikasi
+{
+    public function kirim(string $pesan): string
     {
-        return "Pesan WhatsApp berhasil dikirim: " . $isi;
+        return "Email berhasil dikirim: " . $pesan;
     }
 }
 
 
 // ==========================================
-// 8. CLASS PESAN TEKS
+// 8. CLASS WHATSAPP
 // ==========================================
 
-class PesanTeks implements SaluranPesan
+class WhatsApp implements Notifikasi
 {
-    public function kirimPesan(string $isi): string
+    public function kirim(string $pesan): string
     {
-        return "SMS berhasil dikirim: " . $isi;
+        return "WhatsApp berhasil dikirim: " . $pesan;
     }
 }
 
 
 // ==========================================
-// 9. FUNGSI POLYMORPHISM
+// 9. CLASS SMS
 // ==========================================
 
-function distribusikanPesan(
-    array $saluran,
-    string $isiPesan
+class SMS implements Notifikasi
+{
+    public function kirim(string $pesan): string
+    {
+        return "SMS berhasil dikirim: " . $pesan;
+    }
+}
+
+
+// ==========================================
+// 10. FUNGSI POLYMORPHISM
+// ==========================================
+
+function kirimSemua(
+    array $notifikasi,
+    string $pesan
 ): array {
+    $hasil = [];
 
-    $daftarHasil = [];
-
-    foreach ($saluran as $media) {
-
-        if (!$media instanceof SaluranPesan) {
+    foreach ($notifikasi as $media) {
+        if (!$media instanceof Notifikasi) {
             throw new InvalidArgumentException(
-                "Objek harus menggunakan interface SaluranPesan."
+                "Objek harus mengimplementasikan Notifikasi."
             );
         }
 
-        $daftarHasil[] = $media->kirimPesan($isiPesan);
+        $hasil[] = $media->kirim($pesan);
     }
 
-    return $daftarHasil;
+    return $hasil;
 }
 
 
 // ==========================================
-// 10. PENGUJIAN ABSTRACTION
+// 11. PENGUJIAN BANGUN DATAR
 // ==========================================
 
 echo "========================================\n";
-echo "       PERHITUNGAN FIGUR GEOMETRI\n";
-echo "========================================\n";
+echo "         HASIL BANGUN DATAR\n";
+echo "========================================\n\n";
 
-$kumpulanBentuk = [
-    new Cakram(10),
-    new BujurSangkar(6),
-    new BidangEmpat(12, 7)
+$lingkaran = new Lingkaran(7);
+$persegi = new Persegi(5);
+$persegiPanjang = new PersegiPanjang(3, 4);
+$segitiga = new Segitiga(6, 4, 5, 5, 6);
+
+
+// Polymorphism melalui abstract class
+$daftarBangun = [
+    $lingkaran,
+    $persegi,
+    $persegiPanjang,
+    $segitiga
 ];
 
-foreach ($kumpulanBentuk as $nomor => $bentuk) {
+foreach ($daftarBangun as $bangun) {
+    echo "Nama Bangun: " . get_class($bangun) . "\n";
 
-    echo "\nBentuk ke-" . ($nomor + 1) . "\n";
+    echo "Luas: "
+        . number_format($bangun->luas(), 2, '.', '') . "\n";
 
-    echo $bentuk->tampilkanInformasi() . "\n";
+    echo "Keliling: "
+        . number_format($bangun->keliling(), 2, '.', '') . "\n";
 
     echo "----------------------------------------\n";
 }
 
 
 // ==========================================
-// 11. PENGUJIAN POLYMORPHISM
+// 12. PENGUJIAN NOTIFIKASI
 // ==========================================
 
 echo "\n========================================\n";
-echo "          PENGUJIAN SALURAN PESAN\n";
-echo "========================================\n";
+echo "         HASIL NOTIFIKASI\n";
+echo "========================================\n\n";
 
-$mediaKomunikasi = [
-    new SuratElektronik(),
-    new PesanInstan(),
-    new PesanTeks()
+$daftarNotifikasi = [
+    new Email(),
+    new WhatsApp(),
+    new SMS()
 ];
 
-$isiPengumuman = "Jadwal perkuliahan telah diperbarui.";
+$pesan = "Selamat, tugas PBO Pertemuan 6 berhasil!";
 
-$hasilPengiriman = distribusikanPesan(
-    $mediaKomunikasi,
-    $isiPengumuman
+$hasilPengiriman = kirimSemua(
+    $daftarNotifikasi,
+    $pesan
 );
 
-foreach ($hasilPengiriman as $nomor => $status) {
-
-    echo ($nomor + 1) . ". " . $status . "\n";
+foreach ($hasilPengiriman as $hasil) {
+    echo $hasil . "\n";
 }
+
+
+// ==========================================
+// 13. PROGRAM SELESAI
+// ==========================================
 
 echo "\n========================================\n";
 echo "          PROGRAM SELESAI\n";
 echo "========================================\n";
-
-?>
