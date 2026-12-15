@@ -1,49 +1,8 @@
-
 <?php
-
 declare(strict_types=1);
 
-// ==========================================
-// LAB 4 - STATIC, CONST, DAN FITUR PHP 8
-// ==========================================
-
-
-// ==========================================
-// 1. ENUM SEMESTER
-// ==========================================
-
-enum Semester: string
-{
-    case Ganjil = 'ganjil';
-    case Genap = 'genap';
-}
-
-
-// ==========================================
-// 2. ENUM PREDIKAT
-// ==========================================
-
-enum Predikat
-{
-    case Cumlaude;
-    case SangatMemuaskan;
-    case Memuaskan;
-    case Cukup;
-
-    public function label(): string
-    {
-        return match ($this) {
-            self::Cumlaude => 'Cumlaude',
-            self::SangatMemuaskan => 'Sangat Memuaskan',
-            self::Memuaskan => 'Memuaskan',
-            self::Cukup => 'Cukup',
-        };
-    }
-}
-
-
-// ==========================================
-// 3. CLASS MAHASISWA
+// LAB 4 - STATIC, CONST, PHP 8
+// 1. CLASS MAHASISWA
 // ==========================================
 
 class Mahasiswa
@@ -52,54 +11,25 @@ class Mahasiswa
 
     private static int $jumlah = 0;
 
-    // Constructor Property Promotion
     public function __construct(
         public readonly string $nim,
-        public string $nama,
-        private string $prodi,
-        private float $ipk
+        public string $nama
     ) {
         self::$jumlah++;
     }
 
-    // Menghitung jumlah objek Mahasiswa
     public static function getJumlah(): int
     {
         return self::$jumlah;
     }
-
-    public function info(): string
-    {
-        return "NIM: {$this->nim}\n"
-            . "Nama: {$this->nama}\n"
-            . "Prodi: {$this->prodi}\n"
-            . "IPK: {$this->ipk}\n"
-            . "Predikat: " . $this->predikat()->label();
-    }
-
-    // Menentukan predikat berdasarkan IPK
-    public function predikat(): Predikat
-    {
-        if ($this->ipk >= 3.50) {
-            return Predikat::Cumlaude;
-        } elseif ($this->ipk >= 3.00) {
-            return Predikat::SangatMemuaskan;
-        } elseif ($this->ipk >= 2.50) {
-            return Predikat::Memuaskan;
-        }
-
-        return Predikat::Cukup;
-    }
 }
 
-
 // ==========================================
-// 4. CLASS PRODUK
+// 2. CLASS PRODUK
 // ==========================================
 
 class Produk
 {
-    // Constructor Property Promotion
     public function __construct(
         private string $nama,
         private int $harga,
@@ -128,142 +58,109 @@ class Produk
     }
 }
 
+// ==========================================
+// 3. ENUM SEMESTER
+// ==========================================
+
+enum Semester: string
+{
+    case Ganjil = 'ganjil';
+    case Genap = 'genap';
+}
+
+// ==========================================
+// 4. ENUM PREDIKAT
+// ==========================================
+
+enum Predikat
+{
+    case Cumlaude;
+    case SangatMemuaskan;
+    case Memuaskan;
+    case Cukup;
+
+    public function label(): string
+    {
+        return match ($this) {
+            self::Cumlaude => 'Cumlaude',
+            self::SangatMemuaskan => 'Sangat Memuaskan',
+            self::Memuaskan => 'Memuaskan',
+            self::Cukup => 'Cukup',
+        };
+    }
+}
 
 // ==========================================
 // 5. MEMBUAT OBJEK MAHASISWA
 // ==========================================
 
-$mahasiswa1 = new Mahasiswa(
-    "231011001",
-    "Andi Pratama",
-    "Pendidikan Teknologi Informasi",
-    3.72
-);
-
-$mahasiswa2 = new Mahasiswa(
-    "231011002",
-    "Bunga Lestari",
-    "Pendidikan Teknologi Informasi",
-    3.28
-);
-
-$mahasiswa3 = new Mahasiswa(
-    "231011003",
-    "Cahya Nugraha",
-    "Pendidikan Teknologi Informasi",
-    2.91
-);
-
+$mahasiswa1 = new Mahasiswa('231011001', 'Andi Pratama');
+$mahasiswa2 = new Mahasiswa('231011002', 'Bunga Lestari');
+$mahasiswa3 = new Mahasiswa('231011003', 'Cahya Nugraha');
 
 // ==========================================
-// 6. MENAMPILKAN DATA MAHASISWA
+// 6. PENGUJIAN CONST DAN STATIC
 // ==========================================
 
-echo "====================================\n";
-echo "        DATA MAHASISWA\n";
-echo "====================================\n\n";
+echo "=== INFORMASI MAHASISWA ===\n";
 
-echo $mahasiswa1->info() . "\n\n";
-echo $mahasiswa2->info() . "\n\n";
-echo $mahasiswa3->info() . "\n\n";
+echo "NIM  : " . $mahasiswa1->nim . "\n";
+echo "Nama : " . $mahasiswa1->nama . "\n";
 
+echo "Batas Maksimal SKS : " . Mahasiswa::BATAS_SKS . "\n";
 
-// ==========================================
-// 7. PENGUJIAN STATIC DAN CONST
-// ==========================================
-
-echo "====================================\n";
-echo "       INFORMASI AKADEMIK\n";
-echo "====================================\n";
-
-echo "Batas Maksimal SKS : "
-    . Mahasiswa::BATAS_SKS . "\n";
-
-echo "Jumlah Mahasiswa   : "
-    . Mahasiswa::getJumlah() . "\n\n";
-
+echo "Jumlah Mahasiswa : " . Mahasiswa::getJumlah() . "\n";
 
 // ==========================================
-// 8. PENGUJIAN ENUM SEMESTER
+// 7. PENGUJIAN ENUM SEMESTER
 // ==========================================
 
-echo "====================================\n";
-echo "       INFORMASI SEMESTER\n";
-echo "====================================\n";
+echo "\n=== ENUM SEMESTER ===\n";
 
-$semesterAktif = Semester::from('ganjil');
+$semester = Semester::from('ganjil');
 
-echo "Semester Aktif : " . $semesterAktif->value . "\n\n";
-
+echo "Semester : " . $semester->value . "\n";
 
 // ==========================================
-// 9. PENGUJIAN ENUM PREDIKAT
+// 8. PENGUJIAN ENUM PREDIKAT
 // ==========================================
 
-echo "====================================\n";
-echo "       INFORMASI PREDIKAT\n";
-echo "====================================\n";
+echo "\n=== ENUM PREDIKAT ===\n";
 
-$hasilPredikat = $mahasiswa1->predikat();
+$predikat = Predikat::Cumlaude;
 
-echo "Predikat : " . $hasilPredikat->label() . "\n\n";
-
+echo "Predikat : " . $predikat->label() . "\n";
 
 // ==========================================
-// 10. MEMBUAT OBJEK PRODUK
+// 9. PENGUJIAN PRODUK
 // ==========================================
 
-$produk1 = new Produk("Mouse", 75000, 10);
-$produk2 = new Produk("Keyboard", 150000, 5);
-$produk3 = new Produk("Monitor", 1200000, 3);
+echo "\n=== DATA PRODUK ===\n";
 
+$produk = new Produk('Mouse', 75000, 10);
 
-// ==========================================
-// 11. MENAMPILKAN DATA PRODUK
-// ==========================================
-
-echo "====================================\n";
-echo "          DATA PRODUK\n";
-echo "====================================\n\n";
-
-$daftarProduk = [$produk1, $produk2, $produk3];
-
-foreach ($daftarProduk as $produk) {
-
-    echo "Nama: " . $produk->getNama() . "\n";
-
-    echo "Harga: Rp"
-        . number_format($produk->getHarga(), 0, ',', '.') . "\n";
-
-    echo "Stok: " . $produk->getStok() . "\n";
-
-    echo "Total Nilai: Rp"
-        . number_format($produk->totalNilai(), 0, ',', '.') . "\n\n";
-}
-
+echo "Nama : " . $produk->getNama() . "\n";
+echo "Harga : " . $produk->getHarga() . "\n";
+echo "Stok : " . $produk->getStok() . "\n";
+echo "Total Nilai : " . $produk->totalNilai() . "\n";
 
 // ==========================================
-// 12. PENGUJIAN READONLY PROPERTY
+// 10. PENGUJIAN READONLY
 // ==========================================
 
-echo "====================================\n";
-echo "       PENGUJIAN READONLY\n";
-echo "====================================\n";
+echo "\n=== PENGUJIAN READONLY ===\n";
 
-echo "NIM Mahasiswa : " . $mahasiswa1->nim . "\n";
+echo "NIM : " . $mahasiswa1->nim . "\n";
 
-// Pengujian perubahan NIM akan menghasilkan Error.
-// Hapus tanda komentar di bawah untuk membuktikannya.
+// Baris berikut sengaja dikomentari.
+// Jika dijalankan, PHP akan menghasilkan Error.
 
-// $mahasiswa1->nim = "231011999";
+// $mahasiswa1->nim = '231011999';
 
-echo "NIM bersifat readonly dan tidak dapat diubah.\n";
-
+echo "NIM tidak dapat diubah karena readonly.\n";
 
 // ==========================================
-// 13. PROGRAM SELESAI
+// 11. PROGRAM SELESAI
 // ==========================================
 
-echo "\n====================================\n";
-echo "          PROGRAM SELESAI\n";
-echo "====================================\n";
+echo "\nProgram selesai.\n";
