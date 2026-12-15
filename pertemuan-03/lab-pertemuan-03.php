@@ -7,296 +7,255 @@
 // 1. FUNGSI FORMAT NOMINAL
 // ==========================================
 
-function formatNominal(int $angka): string
+function formatNominal(float $angka): string
 {
     return "Rp " . number_format($angka, 0, ',', '.');
 }
 
-
 // ==========================================
-// 2. CLASS AKUN SIMPANAN
+// 2. CLASS REKENING
 // ==========================================
 
-class AkunSimpanan
+class Rekening
 {
-    // Atribut dibuat private agar tidak bisa
-    // diubah secara langsung dari luar class.
-
-    private string $kodeAkun;
-    private string $namaNasabah;
-    private int $saldoSaatIni;
-
-    private array $aktivitas = [];
+    private string $nomor;
+    private string $pemilik;
+    private float $saldo = 0;
+    private array $riwayat = [];
 
     // Constructor
-    public function __construct(
-        string $kode,
-        string $nama,
-        int $saldoAwal = 0
-    ) {
-        if ($saldoAwal < 0) {
-            throw new InvalidArgumentException(
-                "Saldo awal tidak boleh kurang dari nol."
-            );
-        }
-
-        $this->kodeAkun = $kode;
-        $this->namaNasabah = $nama;
-        $this->saldoSaatIni = $saldoAwal;
+    public function __construct(string $nomor, string $pemilik)
+    {
+        $this->nomor = $nomor;
+        $this->pemilik = $pemilik;
     }
 
-    // Mencatat aktivitas akun
-    private function simpanAktivitas(
+    // Mencatat riwayat transaksi
+    private function simpanRiwayat(
         string $jenis,
-        int $nominal,
+        float $jumlah,
         string $keterangan
     ): void {
-        $this->aktivitas[] = [
-            'tanggal' => date('d-m-Y H:i:s'),
+        $this->riwayat[] = [
             'jenis' => $jenis,
-            'nominal' => $nominal,
+            'jumlah' => $jumlah,
             'keterangan' => $keterangan,
-            'saldo' => $this->saldoSaatIni
+            'saldo' => $this->saldo
         ];
     }
 
-    // Menambahkan dana ke akun
-    public function isiSaldo(int $nominal): bool
+    // Menambahkan saldo
+    public function setor(float $jumlah): bool
     {
-        if ($nominal <= 0) {
+        if ($jumlah <= 0) {
             return false;
         }
 
-        $this->saldoSaatIni += $nominal;
+        $this->saldo += $jumlah;
 
-        $this->simpanAktivitas(
-            "Pengisian Saldo",
-            $nominal,
+        $this->simpanRiwayat(
+            "Setoran",
+            $jumlah,
             "Dana berhasil ditambahkan."
         );
 
         return true;
     }
 
-    // Mengambil dana dari akun
-    public function ambilSaldo(int $nominal): bool
+    // Mengambil saldo
+    public function tarik(float $jumlah): bool
     {
-        if (
-            $nominal <= 0 ||
-            $nominal > $this->saldoSaatIni
-        ) {
+        if ($jumlah <= 0 || $jumlah > $this->saldo) {
             return false;
         }
 
-        $this->saldoSaatIni -= $nominal;
+        $this->saldo -= $jumlah;
 
-        $this->simpanAktivitas(
-            "Penarikan Dana",
-            $nominal,
+        $this->simpanRiwayat(
+            "Penarikan",
+            $jumlah,
             "Dana berhasil diambil."
         );
 
         return true;
     }
 
-    // Mengirim dana ke akun lain
-    public function kirimSaldo(
-        AkunSimpanan $penerima,
-        int $nominal
+    // Transfer ke rekening lain
+    public function transfer(
+        Rekening $tujuan,
+        float $jumlah
     ): bool {
-
         if (
-            $penerima === $this ||
-            $nominal <= 0 ||
-            $nominal > $this->saldoSaatIni
+            $jumlah <= 0 ||
+            $jumlah > $this->saldo ||
+            $tujuan === $this
         ) {
             return false;
         }
 
-        $this->saldoSaatIni -= $nominal;
-        $penerima->saldoSaatIni += $nominal;
+        $this->saldo -= $jumlah;
+        $tujuan->saldo += $jumlah;
 
-        $this->simpanAktivitas(
-            "Dana Keluar",
-            $nominal,
-            "Pengiriman ke " . $penerima->namaNasabah
+        $this->simpanRiwayat(
+            "Transfer Keluar",
+            $jumlah,
+            "Transfer ke rekening " . $tujuan->nomor
         );
 
-        $penerima->simpanAktivitas(
-            "Dana Masuk",
-            $nominal,
-            "Penerimaan dari " . $this->namaNasabah
+        $tujuan->simpanRiwayat(
+            "Transfer Masuk",
+            $jumlah,
+            "Transfer dari rekening " . $this->nomor
         );
 
         return true;
     }
 
-    // Getter informasi akun
-    public function getKodeAkun(): string
+    // Getter saldo
+    public function getSaldo(): float
     {
-        return $this->kodeAkun;
+        return $this->saldo;
     }
 
-    public function getNamaNasabah(): string
+    // Getter riwayat transaksi
+    public function getRiwayat(): array
     {
-        return $this->namaNasabah;
-    }
-
-    public function getSaldo(): int
-    {
-        return $this->saldoSaatIni;
-    }
-
-    public function getAktivitas(): array
-    {
-        return $this->aktivitas;
+        return $this->riwayat;
     }
 }
 
-
 // ==========================================
-// 3. CLASS REKAP AKADEMIK
+// 3. CLASS SISWA
 // ==========================================
 
-class RekapAkademik
+class Siswa
 {
-    private string $namaPeserta;
-    private int $skorUjian = 0;
+    private string $nama = "";
+    private int $nilai = 0;
 
-    public function __construct(string $nama)
+    // Setter nama dengan validasi
+    public function setNama(string $nama): bool
     {
-        $this->namaPeserta = $nama;
-    }
-
-    // Setter untuk mengubah skor
-    public function setSkor(int $skor): bool
-    {
-        if ($skor < 0 || $skor > 100) {
+        if (trim($nama) === "") {
             return false;
         }
 
-        $this->skorUjian = $skor;
+        $this->nama = trim($nama);
 
         return true;
     }
 
-    // Getter untuk mengambil data
-    public function getNamaPeserta(): string
+    // Getter nama
+    public function getNama(): string
     {
-        return $this->namaPeserta;
+        return $this->nama;
     }
 
-    public function getSkor(): int
+    // Setter nilai dengan validasi 0-100
+    public function setNilai(int $nilai): bool
     {
-        return $this->skorUjian;
+        if ($nilai < 0 || $nilai > 100) {
+            return false;
+        }
+
+        $this->nilai = $nilai;
+
+        return true;
+    }
+
+    // Getter nilai
+    public function getNilai(): int
+    {
+        return $this->nilai;
     }
 }
-
 
 // ==========================================
 // 4. IMPLEMENTASI PROGRAM
 // ==========================================
 
-echo "==========================================\n";
-echo "       SIMULASI PENGELOLAAN SIMPANAN\n";
-echo "==========================================\n\n";
+echo "====================================\n";
+echo "       SIMULASI REKENING\n";
+echo "====================================\n\n";
 
-// Membuat dua akun
-$akunUtama = new AkunSimpanan(
-    "AS-001",
-    "Nadia Putri",
-    300000
-);
+// Membuat dua rekening
+$rekening1 = new Rekening("RK-001", "Nadia Putri");
+$rekening2 = new Rekening("RK-002", "Rizky Pratama");
 
-$akunTujuan = new AkunSimpanan(
-    "AS-002",
-    "Rizky Pratama",
-    150000
-);
+// Melakukan setoran
+$rekening1->setor(300000);
 
-// Melakukan beberapa transaksi
-$akunUtama->isiSaldo(100000);
-$akunUtama->ambilSaldo(50000);
-$akunUtama->kirimSaldo($akunTujuan, 75000);
+// Menguji setoran negatif
+echo "Setor -5000: ";
+echo $rekening1->setor(-5000) ? "Berhasil\n" : "Ditolak\n";
 
-// Pengujian transaksi gagal
-echo "PENGUJIAN TRANSAKSI\n";
+// Melakukan penarikan
+$rekening1->tarik(50000);
 
-if (!$akunUtama->ambilSaldo(1000000)) {
-    echo "Transaksi ditolak: saldo tidak mencukupi.\n";
+// Menguji penarikan melebihi saldo
+echo "Tarik 1000000: ";
+echo $rekening1->tarik(1000000) ? "Berhasil\n" : "Ditolak\n";
+
+// Melakukan transfer
+echo "Transfer 75000: ";
+echo $rekening1->transfer($rekening2, 75000)
+    ? "Berhasil\n"
+    : "Ditolak\n";
+
+// Menampilkan saldo rekening
+echo "\nSaldo Nadia: "
+    . formatNominal($rekening1->getSaldo()) . "\n";
+
+echo "Saldo Rizky: "
+    . formatNominal($rekening2->getSaldo()) . "\n";
+
+// Menampilkan riwayat transaksi
+echo "\nRIWAYAT REKENING NADIA\n";
+
+foreach ($rekening1->getRiwayat() as $transaksi) {
+    echo "Jenis: " . $transaksi['jenis'] . "\n";
+    echo "Jumlah: " . formatNominal($transaksi['jumlah']) . "\n";
+    echo "Keterangan: " . $transaksi['keterangan'] . "\n";
+    echo "Saldo: " . formatNominal($transaksi['saldo']) . "\n";
+    echo "-----------------------------\n";
 }
-
-if (!$akunUtama->isiSaldo(0)) {
-    echo "Transaksi ditolak: nominal harus lebih dari nol.\n";
-}
-
-// Menampilkan informasi akun
-$semuaAkun = [$akunUtama, $akunTujuan];
-
-foreach ($semuaAkun as $akun) {
-
-    echo "\n==========================================\n";
-    echo "INFORMASI AKUN\n";
-    echo "==========================================\n";
-
-    echo "Kode Akun : " . $akun->getKodeAkun() . "\n";
-    echo "Nasabah   : " . $akun->getNamaNasabah() . "\n";
-    echo "Saldo     : " . formatNominal(
-        $akun->getSaldo()
-    ) . "\n";
-
-    echo "\nRIWAYAT AKTIVITAS\n";
-
-    if (count($akun->getAktivitas()) === 0) {
-        echo "Belum terdapat aktivitas transaksi.\n";
-    }
-
-    foreach ($akun->getAktivitas() as $catatan) {
-
-        echo "Tanggal   : " . $catatan['tanggal'] . "\n";
-        echo "Aktivitas : " . $catatan['jenis'] . "\n";
-        echo "Nominal   : " . formatNominal(
-            $catatan['nominal']
-        ) . "\n";
-        echo "Keterangan: " . $catatan['keterangan'] . "\n";
-        echo "Saldo     : " . formatNominal(
-            $catatan['saldo']
-        ) . "\n";
-
-        echo "------------------------------------------\n";
-    }
-}
-
 
 // ==========================================
-// 5. PENGUJIAN ENKAPSULASI NILAI
+// 5. IMPLEMENTASI CLASS SISWA
 // ==========================================
 
-echo "\n==========================================\n";
-echo "       PENGELOLAAN NILAI PESERTA\n";
-echo "==========================================\n";
+echo "\n====================================\n";
+echo "       DATA SISWA\n";
+echo "====================================\n";
 
-$hasilBelajar = new RekapAkademik("Nadia Putri");
+$siswa = new Siswa();
 
-// Memasukkan skor yang memenuhi ketentuan
-if ($hasilBelajar->setSkor(88)) {
-    echo "Skor berhasil disimpan.\n";
-}
+$siswa->setNama("Nadia Putri");
+$siswa->setNilai(88);
 
-// Mencoba memasukkan skor di luar batas
-if (!$hasilBelajar->setSkor(125)) {
-    echo "Peringatan: Skor harus berada pada rentang 0-100.\n";
-}
+echo "Nama Siswa: " . $siswa->getNama() . "\n";
+echo "Nilai Siswa: " . $siswa->getNilai() . "\n";
 
-// Menampilkan data peserta
-echo "\nNama Peserta : " .
-    $hasilBelajar->getNamaPeserta() . "\n";
+// Menguji nama kosong
+echo "\nUji nama kosong: ";
+echo $siswa->setNama("") ? "Diterima\n" : "Ditolak\n";
 
-echo "Skor Ujian   : " .
-    $hasilBelajar->getSkor() . "\n";
+// Menguji nilai di luar batas
+echo "Uji nilai 150: ";
+echo $siswa->setNilai(150) ? "Diterima\n" : "Ditolak\n";
 
-echo "\n==========================================\n";
-echo "        PROGRAM BERAKHIR\n";
-echo "==========================================\n";
+echo "Nilai setelah validasi: "
+    . $siswa->getNilai() . "\n";
+
+// ==========================================
+// 6. CONTOH AKSES ILEGAL
+// ==========================================
+
+// Contoh 1: Mengakses saldo private secara langsung
+// echo $rekening1->saldo;
+
+// Contoh 2: Mengubah nilai private secara langsung
+// $siswa->nilai = 150;
 
 ?>
+
