@@ -1,210 +1,129 @@
 
 <?php
 
-declare(strict_types=1);
-
-// LAB 9 - EXCEPTION HANDLING DALAM PHP
-
 // ==========================================
-// 1. CUSTOM EXCEPTION UNTUK PENILAIAN
+// LAB 9 - EXCEPTION HANDLING
 // ==========================================
 
-class SkorTidakSesuaiException extends Exception
+// 1. CUSTOM EXCEPTION
+
+class NilaiTidakValidException extends Exception
+{
+}
+
+class SaldoTidakCukupException extends Exception
 {
 }
 
 
 // ==========================================
-// 2. CUSTOM EXCEPTION UNTUK SALDO
+// 2. CLASS SISWA
 // ==========================================
 
-class DanaTidakMencukupiException extends Exception
+class Siswa
 {
-}
+    private int $nilai = 0;
 
-
-// ==========================================
-// 3. CLASS PENILAIAN PESERTA
-// ==========================================
-
-class PenilaianPeserta
-{
-    private int $skorAkhir = 0;
-
-    // Memeriksa dan menyimpan skor peserta
-    public function ubahSkor(int $skorBaru): void
+    public function setNilai(int $nilai): void
     {
-        if ($skorBaru < 0 || $skorBaru > 100) {
-            throw new SkorTidakSesuaiException(
-                "Skor harus berada dalam rentang 0 sampai 100."
+        if ($nilai < 0 || $nilai > 100) {
+            throw new NilaiTidakValidException(
+                "Nilai harus berada antara 0 sampai 100."
             );
         }
 
-        $this->skorAkhir = $skorBaru;
+        $this->nilai = $nilai;
     }
 
-    // Mengambil skor yang sudah tersimpan
-    public function lihatSkor(): int
+    public function getNilai(): int
     {
-        return $this->skorAkhir;
+        return $this->nilai;
     }
 }
 
 
 // ==========================================
-// 4. CLASS DOMPET NASABAH
+// 3. CLASS REKENING
 // ==========================================
 
-class DompetNasabah
+class Rekening
 {
-    public function __construct(
-        private int $saldoTersedia
-    ) {
-        if ($saldoTersedia < 0) {
-            throw new InvalidArgumentException(
-                "Saldo awal tidak boleh negatif."
-            );
-        }
-    }
+    private float $saldo;
 
-    // Proses pengambilan dana
-    public function ambilDana(int $nominal): void
+    public function __construct(float $saldo)
     {
-        if ($nominal <= 0) {
-            throw new InvalidArgumentException(
-                "Nominal penarikan harus lebih dari nol."
-            );
-        }
-
-        if ($nominal > $this->saldoTersedia) {
-            throw new DanaTidakMencukupiException(
-                "Permintaan dana melebihi saldo yang tersedia."
-            );
-        }
-
-        $this->saldoTersedia -= $nominal;
+        $this->saldo = $saldo;
     }
 
-    // Mengambil informasi saldo
-    public function lihatSaldo(): int
+    public function tarik(float $jumlah): void
     {
-        return $this->saldoTersedia;
+        if ($jumlah > $this->saldo) {
+            throw new SaldoTidakCukupException(
+                "Saldo tidak mencukupi."
+            );
+        }
+
+        $this->saldo -= $jumlah;
+    }
+
+    public function getSaldo(): float
+    {
+        return $this->saldo;
     }
 }
 
 
 // ==========================================
-// 5. FUNGSI FORMAT RUPIAH
+// 4. PENGUJIAN PROGRAM
 // ==========================================
 
-function tampilRupiah(int $nominal): string
-{
-    return "Rp" . number_format(
-        $nominal,
-        0,
-        ',',
-        '.'
-    );
-}
+echo "=== PENGUJIAN EXCEPTION HANDLING ===\n\n";
 
-
-// ==========================================
-// 6. PENGUJIAN EXCEPTION PENILAIAN
-// ==========================================
-
-echo "========================================\n";
-echo "       PENGUJIAN DATA PENILAIAN\n";
-echo "========================================\n";
-
-$peserta = new PenilaianPeserta();
-
+// Pengujian 1: Nilai valid
 try {
+    $siswa = new Siswa();
+    $siswa->setNilai(85);
 
-    // Mencoba memasukkan skor di luar ketentuan
-    $peserta->ubahSkor(125);
-
-    echo "Skor peserta: " . $peserta->lihatSkor() . "\n";
-
-} catch (SkorTidakSesuaiException $kesalahan) {
-
-    echo "Validasi Gagal: "
-        . $kesalahan->getMessage() . "\n";
+    echo "1. Nilai valid: " . $siswa->getNilai() . "\n";
+} catch (NilaiTidakValidException $e) {
+    echo "1. Gagal: " . $e->getMessage() . "\n";
 }
 
 
-// Memasukkan skor yang valid
+// Pengujian 2: Nilai tidak valid
 try {
-
-    $peserta->ubahSkor(88);
-
-    echo "Skor berhasil disimpan.\n";
-    echo "Skor Akhir: " . $peserta->lihatSkor() . "\n";
-
-} catch (SkorTidakSesuaiException $kesalahan) {
-
-    echo "Kesalahan: " . $kesalahan->getMessage() . "\n";
+    $siswa->setNilai(150);
+} catch (NilaiTidakValidException $e) {
+    echo "2. Exception nilai: " . $e->getMessage() . "\n";
 }
 
 
-// ==========================================
-// 7. PENGUJIAN EXCEPTION PENARIKAN DANA
-// ==========================================
-
-echo "\n========================================\n";
-echo "       PENGUJIAN TRANSAKSI DOMPET\n";
-echo "========================================\n";
-
-$dompet = new DompetNasabah(125000);
-
-echo "Saldo Awal: " . tampilRupiah(
-    $dompet->lihatSaldo()
-) . "\n";
-
+// Pengujian 3: Nilai batas bawah
 try {
+    $siswa->setNilai(0);
 
-    // Mencoba mengambil dana melebihi saldo
-    $dompet->ambilDana(200000);
-
-    echo "Penarikan berhasil dilakukan.\n";
-
-} catch (DanaTidakMencukupiException $kesalahan) {
-
-    echo "Transaksi Ditolak: "
-        . $kesalahan->getMessage() . "\n";
+    echo "3. Nilai batas bawah: " . $siswa->getNilai() . "\n";
+} catch (NilaiTidakValidException $e) {
+    echo "3. Gagal: " . $e->getMessage() . "\n";
 }
 
 
-// Melakukan penarikan dengan nominal yang sesuai
+// Pengujian 4: Penarikan saldo berhasil
 try {
+    $rekening = new Rekening(100000);
 
-    $dompet->ambilDana(45000);
+    $rekening->tarik(30000);
 
-    echo "Penarikan Rp45.000 berhasil.\n";
-
-} catch (DanaTidakMencukupiException $kesalahan) {
-
-    echo "Transaksi Gagal: "
-        . $kesalahan->getMessage() . "\n";
-
+    echo "4. Saldo setelah penarikan: "
+        . $rekening->getSaldo() . "\n";
+} catch (SaldoTidakCukupException $e) {
+    echo "4. Gagal: " . $e->getMessage() . "\n";
 }
 
 
-// ==========================================
-// 8. MENAMPILKAN SALDO TERAKHIR
-// ==========================================
-
-echo "\n========================================\n";
-echo "       RINGKASAN TRANSAKSI\n";
-echo "========================================\n";
-
-echo "Skor Peserta : " . $peserta->lihatSkor() . "\n";
-
-echo "Saldo Akhir  : " . tampilRupiah(
-    $dompet->lihatSaldo()
-) . "\n";
-
-echo "========================================\n";
-echo "          PROGRAM SELESAI\n";
-echo "========================================\n";
-
-?>
+// Pengujian 5: Saldo tidak mencukupi
+try {
+    $rekening->tarik(200000);
+} catch (SaldoTidakCukupException $e) {
+    echo "5. Exception saldo: " . $e->getMessage() . "\n";
+}
