@@ -7,37 +7,31 @@
 // A. PEMROGRAMAN PROSEDURAL
 // ======================================
 
-echo "========================================\n";
-echo "       KATALOG BUKU - PROSEDURAL\n";
-echo "========================================\n\n";
+echo "=== KATALOG BUKU - PROSEDURAL ===\n\n";
 
-$katalogBuku = [
+$daftarBuku = [
     [
-        'nama_buku' => 'Bumi Manusia',
-        'pengarang' => 'Pramoedya Ananta Toer',
-        'rilis' => 1980
+        'judul' => 'Bumi Manusia',
+        'penulis' => 'Pramoedya Ananta Toer',
+        'tahunTerbit' => 1980
     ],
     [
-        'nama_buku' => 'Pulang',
-        'pengarang' => 'Tere Liye',
-        'rilis' => 2015
+        'judul' => 'Pulang',
+        'penulis' => 'Tere Liye',
+        'tahunTerbit' => 2015
     ],
     [
-        'nama_buku' => 'Perahu Kertas',
-        'pengarang' => 'Dewi Lestari',
-        'rilis' => 2009
+        'judul' => 'Perahu Kertas',
+        'penulis' => 'Dewi Lestari',
+        'tahunTerbit' => 2009
     ]
 ];
 
-// Menampilkan seluruh koleksi buku
-foreach ($katalogBuku as $nomor => $data) {
-
-    echo "Buku ke-" . ($nomor + 1) . "\n";
-    echo "Nama Buku : " . $data['nama_buku'] . "\n";
-    echo "Pengarang : " . $data['pengarang'] . "\n";
-    echo "Tahun Rilis: " . $data['rilis'] . "\n";
-
-    echo "----------------------------------------\n";
+foreach ($daftarBuku as $buku) {
+    echo "Judul       : " . $buku['judul'] . "\n";
+    echo "Penulis     : " . $buku['penulis'] . "\n";
+    echo "Tahun Terbit: " . $buku['tahunTerbit'] . "\n";
+    echo "----------------------------------\n";
 }
 
 
@@ -45,59 +39,41 @@ foreach ($katalogBuku as $nomor => $data) {
 // B. PEMROGRAMAN BERORIENTASI OBJEK
 // ======================================
 
-echo "\n========================================\n";
-echo "          KATALOG BUKU - OOP\n";
-echo "========================================\n\n";
+echo "\n=== KATALOG BUKU - OOP ===\n\n";
 
-// Membuat class untuk merepresentasikan buku
-class KoleksiBuku
+class Buku
 {
-    public string $namaBuku;
-    public string $namaPengarang;
-    public int $tahunRilis;
+    public $judul;
+    public $penulis;
+    public $tahunTerbit;
 
-    // Constructor untuk mengisi data objek
-    public function __construct(
-        string $nama,
-        string $pengarang,
-        int $tahun
-    ) {
-        $this->namaBuku = $nama;
-        $this->namaPengarang = $pengarang;
-        $this->tahunRilis = $tahun;
+    // Constructor dengan 3 parameter
+    public function __construct($judul, $penulis, $tahunTerbit)
+    {
+        $this->judul = $judul;
+        $this->penulis = $penulis;
+        $this->tahunTerbit = $tahunTerbit;
     }
 
     // Method untuk menampilkan informasi buku
-    public function tampilkanDetail(): void
+    public function info()
     {
-        echo "Nama Buku  : {$this->namaBuku}\n";
-        echo "Pengarang  : {$this->namaPengarang}\n";
-        echo "Tahun Rilis: {$this->tahunRilis}\n";
-        echo "----------------------------------------\n";
+        return "Judul       : " . $this->judul . "\n"
+             . "Penulis     : " . $this->penulis . "\n"
+             . "Tahun Terbit: " . $this->tahunTerbit;
     }
 }
 
-// Membentuk objek berdasarkan data katalog
-$daftarObjekBuku = [];
+// Membuat objek buku
+$koleksiBuku = [
+    new Buku('Bumi Manusia', 'Pramoedya Ananta Toer', 1980),
+    new Buku('Pulang', 'Tere Liye', 2015),
+    new Buku('Perahu Kertas', 'Dewi Lestari', 2009)
+];
 
-foreach ($katalogBuku as $data) {
-
-    $objekBuku = new KoleksiBuku(
-        $data['nama_buku'],
-        $data['pengarang'],
-        $data['rilis']
-    );
-
-    $daftarObjekBuku[] = $objekBuku;
+// Menampilkan informasi objek
+foreach ($koleksiBuku as $item) {
+    echo $item->info() . "\n";
+    echo "----------------------------------\n";
 }
 
-// Menampilkan informasi dari setiap objek
-foreach ($daftarObjekBuku as $urutan => $buku) {
-
-    echo "Data Objek Buku ke-" . ($urutan + 1) . "\n";
-    $buku->tampilkanDetail();
-}
-
-echo "\nProgram katalog buku selesai dijalankan.\n";
-
-?>
