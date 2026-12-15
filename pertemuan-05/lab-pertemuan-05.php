@@ -1,203 +1,238 @@
-
 <?php
-
 declare(strict_types=1);
 
-// LAB 5 - INHERITANCE, OVERRIDING, DAN COMPOSITION
-
 // ==========================================
-// 1. CLASS INDUK PERSONEL
+// LAB 5 - INHERITANCE DAN METHOD OVERRIDING
 // ==========================================
 
-class PersonelDasar
+
+// ==========================================
+// 1. PARENT CLASS PEGAWAI
+// ==========================================
+
+abstract class Pegawai
 {
+    protected string $nama;
+    protected float $gajiPokok;
+
     public function __construct(
-        protected string $namaLengkap,
-        protected int $pendapatanPokok
-    ) {}
-
-    // Method dasar yang dapat dikembangkan class turunan
-    public function hitungPendapatan(): int
-    {
-        return $this->pendapatanPokok;
-    }
-
-    // Method final tidak dapat ditimpa oleh class anak
-    final public function ringkasanPersonel(): string
-    {
-        return $this->namaLengkap . " | Rp" .
-            number_format(
-                $this->hitungPendapatan(),
-                0,
-                ',',
-                '.'
-            );
-    }
-}
-
-
-// ==========================================
-// 2. CLASS INSTRUKTUR
-// ==========================================
-
-class Instruktur extends PersonelDasar
-{
-    public function __construct(
-        string $namaLengkap,
-        int $pendapatanPokok,
-        private int $jumlahJam
+        string $nama,
+        float $gajiPokok
     ) {
-        parent::__construct($namaLengkap, $pendapatanPokok);
+        $this->nama = $nama;
+        $this->gajiPokok = $gajiPokok;
     }
 
-    // Override perhitungan pendapatan
-    public function hitungPendapatan(): int
-    {
-        $uangMengajar = $this->jumlahJam * 50000;
+    // Method yang akan di-override oleh class anak
+    abstract public function hitungGaji(): float;
 
-        return parent::hitungPendapatan() + $uangMengajar;
+    // Method final tidak boleh di-override
+    final public function info(): string
+    {
+        return "Nama Pegawai: " . $this->nama
+            . "\nGaji: Rp "
+            . number_format($this->hitungGaji(), 0, ',', '.');
     }
 }
 
 
 // ==========================================
-// 3. CLASS PETUGAS ADMINISTRASI
+// 2. CHILD CLASS GURU
 // ==========================================
 
-class OperatorAdministrasi extends PersonelDasar
+class Guru extends Pegawai
 {
+    private int $jamMengajar;
+
     public function __construct(
-        string $namaLengkap,
-        int $pendapatanPokok,
-        private int $insentifBulanan
+        string $nama,
+        float $gajiPokok,
+        int $jamMengajar
     ) {
-        parent::__construct($namaLengkap, $pendapatanPokok);
+        parent::__construct($nama, $gajiPokok);
+        $this->jamMengajar = $jamMengajar;
     }
 
-    // Menghitung gaji beserta insentif
-    public function hitungPendapatan(): int
+    // Override method hitungGaji()
+    public function hitungGaji(): float
     {
-        return parent::hitungPendapatan()
-            + $this->insentifBulanan;
+        return $this->gajiPokok
+            + ($this->jamMengajar * 50000);
     }
 }
 
 
 // ==========================================
-// 4. CLASS TENAGA LEPAS
+// 3. CHILD CLASS STAF
 // ==========================================
 
-class TenagaLepas extends PersonelDasar
+class Staf extends Pegawai
 {
+    private float $tunjangan;
+
     public function __construct(
-        string $namaLengkap,
-        private int $upahPerJam,
-        private int $totalJam
+        string $nama,
+        float $gajiPokok,
+        float $tunjangan
     ) {
-        parent::__construct($namaLengkap, 0);
+        parent::__construct($nama, $gajiPokok);
+        $this->tunjangan = $tunjangan;
     }
 
-    // Pendapatan berdasarkan jumlah jam kerja
-    public function hitungPendapatan(): int
+    // Override method hitungGaji()
+    public function hitungGaji(): float
     {
-        return $this->upahPerJam * $this->totalJam;
+        return $this->gajiPokok + $this->tunjangan;
     }
 }
 
 
 // ==========================================
-// 5. CLASS UNIT PENDIDIKAN (COMPOSITION)
+// 4. CHILD CLASS HONORER
 // ==========================================
 
-class UnitPendidikan
+class Honorer extends Pegawai
 {
-    private array $anggotaUnit = [];
+    private int $jamKerja;
 
-    // Menambahkan personel ke dalam unit
-    public function daftarkanPersonel(PersonelDasar $orang): void
-    {
-        $this->anggotaUnit[] = $orang;
+    public function __construct(
+        string $nama,
+        float $gajiPerJam,
+        int $jamKerja
+    ) {
+        parent::__construct($nama, $gajiPerJam);
+        $this->jamKerja = $jamKerja;
     }
 
-    // Menampilkan seluruh personel
-    public function tampilkanDataPersonel(): void
+    // Override method hitungGaji()
+    public function hitungGaji(): float
     {
-        foreach ($this->anggotaUnit as $urutan => $orang) {
+        return $this->gajiPokok * $this->jamKerja;
+    }
+}
 
-            echo ($urutan + 1) . ". "
-                . $orang->ringkasanPersonel()
-                . PHP_EOL;
-        }
+
+// ==========================================
+// 5. CLASS SEKOLAH (KOMPOSISI)
+// ==========================================
+
+class Sekolah
+{
+    private array $daftarPegawai = [];
+
+    // Menambahkan objek pegawai ke sekolah
+    public function tambahPegawai(Pegawai $p): void
+    {
+        $this->daftarPegawai[] = $p;
     }
 
-    // Menghitung keseluruhan pengeluaran gaji
-    public function hitungTotalPengeluaran(): int
+    // Menghitung total seluruh gaji pegawai
+    public function totalGaji(): float
     {
-        $akumulasi = 0;
+        $total = 0.0;
 
-        foreach ($this->anggotaUnit as $orang) {
-            $akumulasi += $orang->hitungPendapatan();
+        foreach ($this->daftarPegawai as $pegawai) {
+            $total += $pegawai->hitungGaji();
         }
 
-        return $akumulasi;
+        return $total;
+    }
+
+    // Menampilkan seluruh pegawai
+    public function tampilkanPegawai(): void
+    {
+        foreach ($this->daftarPegawai as $pegawai) {
+            echo $pegawai->info() . "\n";
+            echo "----------------------------------\n";
+        }
     }
 }
 
 
 // ==========================================
-// 6. PROGRAM UTAMA
+// 6. MEMBUAT OBJEK PEGAWAI
 // ==========================================
 
-// Membuat objek unit pendidikan
-$lembaga = new UnitPendidikan();
-
-// Membuat objek dari setiap jenis personel
-$pengajar = new Instruktur(
-    "Ibu Maya",
-    4200000,
-    18
+$guru = new Guru(
+    "Budi Santoso",
+    4000000,
+    24
 );
 
-$operator = new OperatorAdministrasi(
-    "Andi Saputra",
+$staf = new Staf(
+    "Siti Aminah",
     3500000,
-    600000
+    500000
 );
 
-$pekerjaLepas = new TenagaLepas(
-    "Rizal Pratama",
-    55000,
-    75
+$honorer = new Honorer(
+    "Andi Pratama",
+    25000,
+    80
 );
-
-// Memasukkan seluruh objek ke unit pendidikan
-$lembaga->daftarkanPersonel($pengajar);
-$lembaga->daftarkanPersonel($operator);
-$lembaga->daftarkanPersonel($pekerjaLepas);
 
 
 // ==========================================
-// 7. MENAMPILKAN HASIL PROGRAM
+// 7. PENGUJIAN METHOD OVERRIDING
 // ==========================================
 
-echo "========================================\n";
-echo "       DATA PERSONEL PENDIDIKAN\n";
-echo "========================================\n";
+echo "==================================\n";
+echo "       DATA GAJI PEGAWAI\n";
+echo "==================================\n\n";
 
-$lembaga->tampilkanDataPersonel();
+echo $guru->info() . "\n\n";
+echo $staf->info() . "\n\n";
+echo $honorer->info() . "\n\n";
 
-echo "----------------------------------------\n";
 
-echo "Total Pengeluaran : Rp" .
-    number_format(
-        $lembaga->hitungTotalPengeluaran(),
-        0,
-        ',',
-        '.'
-    ) . PHP_EOL;
+// ==========================================
+// 8. PENGUJIAN KOMPOSISI SEKOLAH
+// ==========================================
 
-echo "========================================\n";
+echo "==================================\n";
+echo "       DATA PEGAWAI SEKOLAH\n";
+echo "==================================\n";
+
+$sekolah = new Sekolah();
+
+$sekolah->tambahPegawai($guru);
+$sekolah->tambahPegawai($staf);
+$sekolah->tambahPegawai($honorer);
+
+$sekolah->tampilkanPegawai();
+
+echo "\nTOTAL GAJI SELURUH PEGAWAI\n";
+
+echo "Rp "
+    . number_format($sekolah->totalGaji(), 0, ',', '.')
+    . "\n";
+
+
+// ==========================================
+// 9. PENGUJIAN FINAL METHOD
+// ==========================================
+
+// Method info() pada class Pegawai bersifat final.
+// Jika dicoba di-override pada class anak,
+// PHP akan menghasilkan Fatal Error.
+
+// Contoh percobaan (sengaja dikomentari):
+//
+// class Guru extends Pegawai
+// {
+//     public function info(): string
+//     {
+//         return "Info Guru";
+//     }
+// }
+//
+// Error: Cannot override final method Pegawai::info()
+
+
+// ==========================================
+// 10. PROGRAM SELESAI
+// ==========================================
+
+echo "\n==================================\n";
 echo "         PROGRAM SELESAI\n";
-echo "========================================\n";
-
-?>
+echo "==================================\n";
