@@ -3,157 +3,267 @@
 
 declare(strict_types=1);
 
-// LAB 4 - PENERAPAN STATIC, CONST, DAN FITUR PHP 8
-
 // ==========================================
-// 1. CLASS DATA PERKULIAHAN
+// LAB 4 - STATIC, CONST, DAN FITUR PHP 8
 // ==========================================
 
-class PesertaKuliah
+
+// ==========================================
+// 1. ENUM SEMESTER
+// ==========================================
+
+enum Semester: string
 {
-    public const MAKSIMAL_SKS = 24;
-
-    private static int $totalPeserta = 0;
-
-    public function __construct(
-        public readonly string $kodePeserta,
-        public string $namaPeserta
-    ) {
-        self::$totalPeserta++;
-    }
-
-    public static function hitungPeserta(): int
-    {
-        return self::$totalPeserta;
-    }
-
-    public function perbaruiNama(string $namaBaru): void
-    {
-        $this->namaPeserta = $namaBaru;
-    }
+    case Ganjil = 'ganjil';
+    case Genap = 'genap';
 }
 
 
 // ==========================================
-// 2. ENUM PERIODE PERKULIAHAN
+// 2. ENUM PREDIKAT
 // ==========================================
 
-enum PeriodeKuliah: string
+enum Predikat
 {
-    case GANJIL = 'Semester Ganjil';
-    case GENAP = 'Semester Genap';
-}
+    case Cumlaude;
+    case SangatMemuaskan;
+    case Memuaskan;
+    case Cukup;
 
-
-// ==========================================
-// 3. ENUM PENCAPAIAN AKADEMIK
-// ==========================================
-
-enum PencapaianAkademik
-{
-    case DENGAN_PUJIAN;
-    case SANGAT_MEMUASKAN;
-    case MEMUASKAN;
-
-    public function getKeterangan(): string
+    public function label(): string
     {
         return match ($this) {
-            self::DENGAN_PUJIAN => 'Lulus Dengan Pujian',
-            self::SANGAT_MEMUASKAN => 'Sangat Memuaskan',
-            self::MEMUASKAN => 'Memuaskan',
+            self::Cumlaude => 'Cumlaude',
+            self::SangatMemuaskan => 'Sangat Memuaskan',
+            self::Memuaskan => 'Memuaskan',
+            self::Cukup => 'Cukup',
         };
     }
 }
 
 
 // ==========================================
-// 4. MEMBUAT DATA PESERTA
+// 3. CLASS MAHASISWA
 // ==========================================
 
-$pesertaA = new PesertaKuliah('PBO-041', 'Alya Putri');
-$pesertaB = new PesertaKuliah('PBO-042', 'Fajar Ramadhan');
-$pesertaC = new PesertaKuliah('PBO-043', 'Nadia Safitri');
+class Mahasiswa
+{
+    public const BATAS_SKS = 24;
 
+    private static int $jumlah = 0;
 
-// ==========================================
-// 5. MENAMPILKAN DAFTAR PESERTA
-// ==========================================
+    // Constructor Property Promotion
+    public function __construct(
+        public readonly string $nim,
+        public string $nama,
+        private string $prodi,
+        private float $ipk
+    ) {
+        self::$jumlah++;
+    }
 
-echo "========================================\n";
-echo "       SISTEM DATA PESERTA KULIAH\n";
-echo "========================================\n\n";
+    // Menghitung jumlah objek Mahasiswa
+    public static function getJumlah(): int
+    {
+        return self::$jumlah;
+    }
 
-$seluruhPeserta = [
-    $pesertaA,
-    $pesertaB,
-    $pesertaC
-];
+    public function info(): string
+    {
+        return "NIM: {$this->nim}\n"
+            . "Nama: {$this->nama}\n"
+            . "Prodi: {$this->prodi}\n"
+            . "IPK: {$this->ipk}\n"
+            . "Predikat: " . $this->predikat()->label();
+    }
 
-foreach ($seluruhPeserta as $urutan => $peserta) {
+    // Menentukan predikat berdasarkan IPK
+    public function predikat(): Predikat
+    {
+        if ($this->ipk >= 3.50) {
+            return Predikat::Cumlaude;
+        } elseif ($this->ipk >= 3.00) {
+            return Predikat::SangatMemuaskan;
+        } elseif ($this->ipk >= 2.50) {
+            return Predikat::Memuaskan;
+        }
 
-    echo "Data Peserta ke-" . ($urutan + 1) . "\n";
-    echo "Kode Peserta : " . $peserta->kodePeserta . "\n";
-    echo "Nama         : " . $peserta->namaPeserta . "\n";
-
-    echo "----------------------------------------\n";
+        return Predikat::Cukup;
+    }
 }
 
 
 // ==========================================
-// 6. PENGUJIAN CONST DAN STATIC
+// 4. CLASS PRODUK
 // ==========================================
 
-echo "\nINFORMASI KONFIGURASI KELAS\n";
+class Produk
+{
+    // Constructor Property Promotion
+    public function __construct(
+        private string $nama,
+        private int $harga,
+        private int $stok
+    ) {
+    }
+
+    public function getNama(): string
+    {
+        return $this->nama;
+    }
+
+    public function getHarga(): int
+    {
+        return $this->harga;
+    }
+
+    public function getStok(): int
+    {
+        return $this->stok;
+    }
+
+    public function totalNilai(): int
+    {
+        return $this->harga * $this->stok;
+    }
+}
+
+
+// ==========================================
+// 5. MEMBUAT OBJEK MAHASISWA
+// ==========================================
+
+$mahasiswa1 = new Mahasiswa(
+    "231011001",
+    "Andi Pratama",
+    "Pendidikan Teknologi Informasi",
+    3.72
+);
+
+$mahasiswa2 = new Mahasiswa(
+    "231011002",
+    "Bunga Lestari",
+    "Pendidikan Teknologi Informasi",
+    3.28
+);
+
+$mahasiswa3 = new Mahasiswa(
+    "231011003",
+    "Cahya Nugraha",
+    "Pendidikan Teknologi Informasi",
+    2.91
+);
+
+
+// ==========================================
+// 6. MENAMPILKAN DATA MAHASISWA
+// ==========================================
+
+echo "====================================\n";
+echo "        DATA MAHASISWA\n";
+echo "====================================\n\n";
+
+echo $mahasiswa1->info() . "\n\n";
+echo $mahasiswa2->info() . "\n\n";
+echo $mahasiswa3->info() . "\n\n";
+
+
+// ==========================================
+// 7. PENGUJIAN STATIC DAN CONST
+// ==========================================
+
+echo "====================================\n";
+echo "       INFORMASI AKADEMIK\n";
+echo "====================================\n";
 
 echo "Batas Maksimal SKS : "
-    . PesertaKuliah::MAKSIMAL_SKS . "\n";
+    . Mahasiswa::BATAS_SKS . "\n";
 
-echo "Jumlah Peserta     : "
-    . PesertaKuliah::hitungPeserta() . "\n";
-
-
-// ==========================================
-// 7. PENGUJIAN ENUM PERIODE
-// ==========================================
-
-echo "\nINFORMASI PERIODE KULIAH\n";
-
-$periodeAktif = PeriodeKuliah::GANJIL;
-
-echo "Periode Aktif : " . $periodeAktif->value . "\n";
+echo "Jumlah Mahasiswa   : "
+    . Mahasiswa::getJumlah() . "\n\n";
 
 
 // ==========================================
-// 8. PENGUJIAN ENUM DAN MATCH
+// 8. PENGUJIAN ENUM SEMESTER
 // ==========================================
 
-echo "\nHASIL PENCAPAIAN AKADEMIK\n";
+echo "====================================\n";
+echo "       INFORMASI SEMESTER\n";
+echo "====================================\n";
 
-$hasilAkademik = PencapaianAkademik::DENGAN_PUJIAN;
+$semesterAktif = Semester::from('ganjil');
 
-echo "Predikat Peserta : "
-    . $hasilAkademik->getKeterangan() . "\n";
+echo "Semester Aktif : " . $semesterAktif->value . "\n\n";
 
 
 // ==========================================
-// 9. PENGUJIAN READONLY PROPERTY
+// 9. PENGUJIAN ENUM PREDIKAT
 // ==========================================
 
-echo "\nPENGUJIAN READONLY\n";
+echo "====================================\n";
+echo "       INFORMASI PREDIKAT\n";
+echo "====================================\n";
 
-$pesertaA->perbaruiNama('Alya Putri Ramadhani');
+$hasilPredikat = $mahasiswa1->predikat();
 
-echo "Nama Terbaru : "
-    . $pesertaA->namaPeserta . "\n";
+echo "Predikat : " . $hasilPredikat->label() . "\n\n";
 
-echo "Kode Peserta : "
-    . $pesertaA->kodePeserta . "\n";
 
-// Contoh perubahan yang tidak diperbolehkan:
-// $pesertaA->kodePeserta = 'PBO-999';
+// ==========================================
+// 10. MEMBUAT OBJEK PRODUK
+// ==========================================
 
-echo "\n========================================\n";
+$produk1 = new Produk("Mouse", 75000, 10);
+$produk2 = new Produk("Keyboard", 150000, 5);
+$produk3 = new Produk("Monitor", 1200000, 3);
+
+
+// ==========================================
+// 11. MENAMPILKAN DATA PRODUK
+// ==========================================
+
+echo "====================================\n";
+echo "          DATA PRODUK\n";
+echo "====================================\n\n";
+
+$daftarProduk = [$produk1, $produk2, $produk3];
+
+foreach ($daftarProduk as $produk) {
+
+    echo "Nama: " . $produk->getNama() . "\n";
+
+    echo "Harga: Rp"
+        . number_format($produk->getHarga(), 0, ',', '.') . "\n";
+
+    echo "Stok: " . $produk->getStok() . "\n";
+
+    echo "Total Nilai: Rp"
+        . number_format($produk->totalNilai(), 0, ',', '.') . "\n\n";
+}
+
+
+// ==========================================
+// 12. PENGUJIAN READONLY PROPERTY
+// ==========================================
+
+echo "====================================\n";
+echo "       PENGUJIAN READONLY\n";
+echo "====================================\n";
+
+echo "NIM Mahasiswa : " . $mahasiswa1->nim . "\n";
+
+// Pengujian perubahan NIM akan menghasilkan Error.
+// Hapus tanda komentar di bawah untuk membuktikannya.
+
+// $mahasiswa1->nim = "231011999";
+
+echo "NIM bersifat readonly dan tidak dapat diubah.\n";
+
+
+// ==========================================
+// 13. PROGRAM SELESAI
+// ==========================================
+
+echo "\n====================================\n";
 echo "          PROGRAM SELESAI\n";
-echo "========================================\n";
-
-?>
+echo "====================================\n";
